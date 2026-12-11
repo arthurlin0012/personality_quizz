@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#dff1ff">
+  <meta name="description" content="A cosy winter wildlife discovery quiz.">
+  <title>Winter Wonderland Quiz</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ice: #eaf6ff;
+      --ice-deep: #d8edfc;
+      --blue: #397eae;
+      --blue-dark: #245b83;
+      --ink: #25445b;
+      --muted: #617f95;
+      --white: rgba(255, 255, 255, .94);
+      --line: #d8eaf6;
+      --shadow: 0 14px 38px rgba(47, 105, 145, .13);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-height: 100%; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255,255,255,.98), transparent 24rem),
+        radial-gradient(circle at 92% 82%, rgba(194,226,248,.7), transparent 26rem),
+        linear-gradient(145deg, #f5fbff 0%, #e5f3fc 52%, #dceefa 100%);
+      overflow-x: hidden;
+    }
+
+    button { font: inherit; }
+
+    .card, #progressWrap {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 620px);
+    }
+
+    .card {
+      padding: clamp(20px, 5vw, 36px);
+      text-align: center;
+      background: var(--white);
+      border: 1px solid rgba(255,255,255,.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .hidden { display: none !important; }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--blue);
+      font-size: .74rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 {
+      color: var(--blue-dark);
+      line-height: 1.2;
+      margin: 0 0 16px;
+    }
+
+    h1 { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+    h2 { font-size: clamp(1.25rem, 4.8vw, 1.7rem); }
+    p { line-height: 1.65; }
+
+    .intro {
+      max-width: 44ch;
+      margin: 0 auto 24px;
+      color: var(--muted);
+    }
+
+    .welcome-art {
+      display: block;
+      width: 100%;
+      max-height: 280px;
+      object-fit: contain;
+      margin: 0 auto 20px;
+      border-radius: 18px;
+    }
+
+    .primary-btn {
+      min-height: 50px;
+      padding: 13px 34px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: linear-gradient(135deg, #4d94c5, #3479ad);
+      font-weight: 800;
+      letter-spacing: .035em;
+      cursor: pointer;
+      box-shadow: 0 7px 18px rgba(57,126,174,.23);
+      transition: transform .16s ease, filter .16s ease;
+    }
+
+    .primary-btn:hover { filter: brightness(1.06); }
+    .primary-btn:active { transform: scale(.97); }
+
+    button:focus-visible, label:focus-within {
+      outline: 3px solid #80bde5;
+      outline-offset: 3px;
+    }
+
+    #progressWrap { margin: 0 0 14px; }
+
+    .progress-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(57,126,174,.14);
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #78b9e2, #397eae);
+      transition: width .35s ease;
+    }
+
+    .progress-label {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: .78rem;
+      text-align: right;
+    }
+
+    #questionText { margin-bottom: 22px; }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .option {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      padding: 0;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      background: #f7fbff;
+      cursor: pointer;
+      text-align: left;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .option:hover {
+      transform: translateY(-2px);
+      border-color: #8fc3e5;
+      background: #eff8ff;
+    }
+
+    .option:focus-within {
+      outline: 3px solid #80bde5;
+      outline-offset: 3px;
+    }
+
+    .option-image-wrap {
+      display: flex;
+      width: 100%;
+      height: 190px;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #e8f4fc;
+    }
+
+    .option-image-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .option-text {
+      display: block;
+      flex: 1 0 auto;
+      width: 100%;
+      min-height: 78px;
+      padding: 14px;
+      color: var(--ink);
+      background: #fff;
+      font-size: .94rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .option input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .option:has(input:checked) {
+      border-color: var(--blue);
+      background: #eaf6ff;
+    }
+
+    #loadingScreen p {
+      margin: 0 0 18px;
+      color: var(--blue-dark);
+      font-size: 1.08rem;
+      font-weight: 750;
+    }
+
+    .loading-art, .result-image-wrap {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      background: radial-gradient(circle, #fff 0%, #e5f3fc 100%);
+    }
+
+    .loading-art {
+      min-height: 250px;
+      max-width: 390px;
+      animation: breathe 1.8s ease-in-out infinite;
+    }
+
+    #shadowImg {
+      display: block;
+      width: 100%;
+      height: 230px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(36,91,131,.16));
+      opacity: .82;
+    }
+
+    .spinner {
+      width: 30px;
+      height: 30px;
+      margin: 0 auto;
+      border: 3px solid rgba(57,126,174,.18);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    .result-image-wrap { min-height: 230px; }
+
+    #resultImg {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(62vh, 520px);
+      object-fit: contain;
+    }
+
+    #resultTitle { margin-bottom: 12px; }
+
+    .personality {
+      margin: 0 0 10px;
+      color: var(--blue-dark);
+      font-weight: 750;
+    }
+
+    .fun-fact {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .cta {
+      margin: 0;
+      padding: 15px;
+      border: 1px solid #d8eaf6;
+      border-radius: 14px;
+      background: #edf7ff;
+      color: var(--blue-dark);
+      font-weight: 750;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes breathe {
+      0%, 100% { transform: scale(.985); opacity: .84; }
+      50% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 520px) {
+      body { padding: 14px 10px 28px; }
+      .card { padding: 22px 15px; border-radius: 19px; }
+      .welcome-art { max-height: 210px; }
+      .options { grid-template-columns: 1fr; gap: 11px; }
+      .option { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: stretch; }
+      .option-image-wrap { height: 116px; min-height: 116px; }
+      .option-text {
+        display: flex;
+        align-items: center;
+        min-height: 116px;
+        padding: 12px;
+        font-size: .9rem;
+      }
+      .result-image-wrap { min-height: 190px; padding: 12px; }
+      #resultImg { max-height: 54vh; }
+      .loading-art { min-height: 220px; }
+      #shadowImg { height: 200px; }
+    }
+
+    @media (max-width: 360px) {
+      .option { grid-template-columns: 96px minmax(0, 1fr); }
+      .option-image-wrap, .option-text { min-height: 108px; height: 108px; }
+      .option-text { font-size: .84rem; padding: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="startScreen" class="card">
+    <p class="eyebrow">A winter wildlife adventure</p>
+    <h1>Welcome to the Winter Wonderland Quiz!</h1>
+    <p class="intro">Adventure awaits along the snowy trails! Follow your curiosity, make a few choices, and discover with mysterious fluffy friend is waiting to be found.</p>
+    <button id="startBtn" class="primary-btn" type="button">Start exploring</button>
+  </main>
+
+  <section id="progressWrap" class="hidden" aria-label="Quiz progress">
+    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+    <div id="progressLabel" class="progress-label">Question 1 of 4</div>
+  </section>
+
+  <section id="quizCard" class="card hidden" aria-live="polite">
+    <p class="eyebrow">Winter exploration</p>
+    <h2 id="questionText"></h2>
+    <div class="options" id="optionsContainer"></div>
+  </section>
+
+  <section id="loadingScreen" class="card hidden" aria-live="polite">
+    <p>Ohh, what's this? Looks like you’ve just made a discovery!</p>
+    <div class="loading-art">
+      <img id="shadowImg" src="" alt="A glimpse of your newly discovered winter creature">
+    </div>
+    <div class="spinner" role="status" aria-label="Revealing your discovery"></div>
+  </section>
+
+  <section id="resultScreen" class="card hidden" aria-live="polite">
+    <p class="eyebrow">Discovery complete</p>
+    <h2 id="resultTitle"></h2>
+    <p class="personality" id="personality"></p>
+    <div class="result-image-wrap"><img id="resultImg" src="" alt="Your discovered winter creature"></div>
+    <p class="fun-fact" id="funFact"></p>
+    <p class="cta">Show us your new find at table B7 for an exciting prize!</p>
+  </section>
+
+  <audio id="nextSound" src="next.mp3" preload="auto"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script>
+    const questions = [
+      {
+        text: "You've arrived in a winter wonderland. Ahead of you, a mountain trail winds through the icy landscape, while a snowy woodland is filled with frosty trees. Which way would you like to go?",
+        options: [
+          { value: "mountain", img: "q1-1.png", label: "Let's follow the mountain trail! I wonder what we'll find!" },
+          { value: "woodland", img: "q1-2.png", label: "Let's explore the snowy woodland! It looks so magical!" }
+        ]
+      },
+      {
+        text: "As you continue your adventure, the landscape begins to open up. Before you lies a beautiful frozen lake, its surface sparkling in the winter sunlight. Nearby, a peaceful meadow stretches out beneath a soft blanket of snow. Where would you like to go?",
+        options: [
+          { value: "lake", img: "q2-1.png", label: "Let's explore the frozen lake! It looks like the perfect place to take in the winter views!" },
+          { value: "meadow", img: "q2-2.png", label: "The snowy meadow looks so peaceful! Let's wander through and enjoy the beautiful winter scenery!" }
+        ]
+      },
+      {
+        text: "You come across two different areas to explore. One is covered in enormous snowdrifts, with soft mound of snow. Nearby is a rocky hillside dotted with interesting little nooks and crannies. Which would you choose?",
+        options: [
+          { value: "snowdrifts", img: "q3-1.jpg", label: "Let's explore the snowdrifts! I love all that fluffy snow!" },
+          { value: "rocky", img: "q3-2.png", label: "Let's head towards the rocky hillside! I wonder what's hiding there!" }
+        ]
+      },
+      {
+        text: "As your adventure draws to a close, you notice some signs of a little winter creature nearby. Just ahead, there's a tiny burrow tucked into the snow, and you think you can spot something inside. A little further along, you notice the bushes rustling, as though a small creature has just darted into hiding. What would you like to investigate?",
+        options: [
+          { value: "burrow", img: "q4-1.png", label: "Let's take a peek inside the little burrow! I wonder who could be hiding in there!" },
+          { value: "bushes", img: "q4-2.png", label: "Let's investigate the rustling bushes! I caught a glimpse of something inside. I wonder what it was!" }
+        ]
+      }
+    ];
+
+    // "group" matches the value of the final-question option that can lead to each creature:
+    //   burrow -> Pallas's Cat or Arctic Hare
+    //   bushes -> Long tailed tit or Pika
+    const results = [
+      {
+        group: "burrow",
+        shadow: "pallas cat s.png",
+        img: "pallas cat.png",
+        title: "You've just discovered a Pallas's Cat!",
+        personality: "You are curious, independent and a little mysterious!",
+        fact: "Its incredibly thick fur, round face and low-set ears help it blend into its chilly surroundings."
+      },
+      {
+        group: "bushes",
+        shadow: "long tailed tit s.png",
+        img: "shima enaga.png",
+        title: "You've just discovered a Long tailed tit!",
+        personality: "You are sweet, cheerful and full of wonder!",
+        fact: "Its soft feathers help it stay warm during freezing winters, making it look like a little snowball perched on a branch!"
+      },
+      {
+        group: "burrow",
+        shadow: "arctic hare s.png",
+        img: "arctic hare.png",
+        title: "You've just discovered an Arctic Hare!",
+        personality: "You are adventurous, resilient and always ready for a new challenge!",
+        fact: "They can run surprisingly fast, reaching speeds of up to 60 km/h when escaping danger!"
+      },
+      {
+        group: "bushes",
+        shadow: "pika s.png",
+        img: "pika.png",
+        title: "You've just discovered an Pika!",
+        personality: "You are energetic, resourceful and always prepared for an adventure!",
+        fact: "Rather than hibernating, pikas stay active throughout the colder months, relying on their carefully collected food supplies to survive!"
+      }
+    ];
+
+    let currentIndex = 0;
+    let isTransitioning = false;
+    let finalChoice = null;
+
+    const startScreen = document.getElementById("startScreen");
+    const startBtn = document.getElementById("startBtn");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const quizCard = document.getElementById("quizCard");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const loadingScreen = document.getElementById("loadingScreen");
+    const shadowImg = document.getElementById("shadowImg");
+    const resultScreen = document.getElementById("resultScreen");
+    const resultTitle = document.getElementById("resultTitle");
+    const personality = document.getElementById("personality");
+    const resultImg = document.getElementById("resultImg");
+    const funFact = document.getElementById("funFact");
+    const nextSound = document.getElementById("nextSound");
+
+    function show(element) { element.classList.remove("hidden"); }
+    function hide(element) { element.classList.add("hidden"); }
+
+    function playNextSound() {
+      nextSound.currentTime = 0;
+      const playback = nextSound.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    }
+
+    function updateProgress(index) {
+      const completed = index + 1;
+      progressFill.style.width = `${(completed / questions.length) * 100}%`;
+      progressLabel.textContent = `Question ${completed} of ${questions.length}`;
+    }
+
+    function renderQuestion(index) {
+      const question = questions[index];
+      questionText.textContent = question.text;
+      optionsContainer.replaceChildren();
+
+      question.options.forEach(option => {
+        const label = document.createElement("label");
+        label.className = "option";
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `question-${index}`;
+        input.value = option.value;
+        input.setAttribute("aria-label", option.label);
+
+        const imageWrap = document.createElement("div");
+        imageWrap.className = "option-image-wrap";
+
+        const image = document.createElement("img");
+        image.src = option.img;
+        image.alt = "";
+        image.loading = "eager";
+        imageWrap.appendChild(image);
+
+        const text = document.createElement("span");
+        text.className = "option-text";
+        text.textContent = option.label;
+
+        label.append(input, imageWrap, text);
+
+        // FIX: listen for the radio's own "change" event and pass the value that was
+        // actually chosen. The old code listened for "click" on the label, which fires
+        // BEFORE the browser checks the radio, so the choice was always read as empty.
+        input.addEventListener("change", () => selectOption(option.value));
+
+        optionsContainer.appendChild(label);
+      });
+
+      updateProgress(index);
+    }
+
+    function selectOption(value) {
+      if (isTransitioning) return;
+      isTransitioning = true;
+
+      // The final answer determines which pair of creatures can be discovered.
+      if (currentIndex === questions.length - 1) {
+        finalChoice = value;
+      }
+
+      playNextSound();
+
+      window.setTimeout(() => {
+        currentIndex += 1;
+        if (currentIndex < questions.length) {
+          renderQuestion(currentIndex);
+          isTransitioning = false;
+        } else {
+          showResultReveal();
+        }
+      }, 180);
+    }
+
+    function showResultReveal() {
+      hide(quizCard);
+      hide(progressWrap);
+
+      // Q4 option 1 (burrow)  -> Pallas's Cat or Arctic Hare
+      // Q4 option 2 (bushes)  -> Pika or Long tailed tit
+      const possibleResults = results.filter(result => result.group === finalChoice);
+      const chosen = possibleResults[Math.floor(Math.random() * possibleResults.length)];
+
+      shadowImg.src = chosen.shadow;
+      resultImg.src = chosen.img;
+      resultImg.alt = chosen.title;
+      resultTitle.textContent = chosen.title;
+      personality.textContent = chosen.personality;
+      funFact.textContent = chosen.fact;
+
+      show(loadingScreen);
+      window.setTimeout(() => {
+        hide(loadingScreen);
+        show(resultScreen);
+        if (typeof window.confetti === "function") {
+          window.confetti({ particleCount: 100, spread: 65, origin: { y: 0.65 } });
+        }
+      }, 2600);
+    }
+
+    startBtn.addEventListener("click", () => {
+      hide(startScreen);
+      show(progressWrap);
+      show(quizCard);
+      currentIndex = 0;
+      isTransitioning = false;
+      finalChoice = null;
+      renderQuestion(currentIndex);
+    });
+  </script>
+</body>
+</html>
